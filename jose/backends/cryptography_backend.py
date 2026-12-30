@@ -541,6 +541,9 @@ class CryptographyHMACKey(Key):
         if isinstance(key, str):
             key = key.encode("utf-8")
 
+        if not key:
+            raise JWKError("HMAC key must not be empty.")
+
         if is_pem_format(key) or is_ssh_key(key) or is_der_format(key):
             raise JWKError(
                 "The specified key is an asymmetric key or x509 certificate and"
@@ -557,6 +560,9 @@ class CryptographyHMACKey(Key):
         k = k.encode("utf-8")
         k = bytes(k)
         k = base64url_decode(k)
+
+        if not k:
+            raise JWKError("HMAC key must not be empty.")
 
         return k
 

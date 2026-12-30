@@ -59,6 +59,21 @@ class TestHMACAlgorithm:
         with pytest.raises(JOSEError):
             key_class(key, ALGORITHMS.HS256)
 
+    @pytest.mark.parametrize("key_class", HMAC_KEY_CLASSES)
+    @pytest.mark.parametrize("algorithm", sorted(ALGORITHMS.HMAC))
+    @pytest.mark.parametrize(
+        "key",
+        (
+            pytest.param("", id="str"),
+            pytest.param(b"", id="bytes"),
+            pytest.param({"kty": "oct", "k": ""}, id="jwk"),
+        ),
+    )
+    def test_empty_key(self, key_class, algorithm, key):
+        # An empty HMAC secret would let anyone forge a valid signature.
+        with pytest.raises(JOSEError):
+            key_class(key, algorithm)
+
     def test_to_dict(self):
         passphrase = "The quick brown fox jumps over the lazy dog"
         encoded = "VGhlIHF1aWNrIGJyb3duIGZveCBqdW1wcyBvdmVyIHRoZSBsYXp5IGRvZw"
